@@ -18,6 +18,7 @@ local VGroup=require('ui/widget/verticalgroup')
 local VSpan=require('ui/widget/verticalspan')
 local UI=require('ui/uimanager')
 local Book=require('kolibby/bookwidgets')
+local Style=require('kolibby/style')
 local Present=require('kolibby/presentation')
 local Screen=Device.screen
 -- A title and a visible shelf action share the header's measured height and
@@ -51,16 +52,16 @@ function Row:init()
         Book.adaptive_text(self.entry.item.title,20,width,2,true),
         VSpan:new{width=Screen:scaleBySize(4)},
         Book.text(self.entry.item.author,16,width,1),
-        Book.text(summary.metadata,14,width,1,false,BB.COLOR_DARK_GRAY),
-        Book.text(summary.library,13,width,1,false,BB.COLOR_DARK_GRAY),
+        Book.text(summary.metadata,14,width,1,false,Style.color('text_primary')),
+        Book.text(summary.library,13,width,1,false,Style.color('text_primary')),
     }
-    if summary.attribution then texts[#texts+1]=Book.text(summary.attribution,13,width,1,false,BB.COLOR_DARK_GRAY) end
+    if summary.attribution then texts[#texts+1]=Book.text(summary.attribution,13,width,1,false,Style.color('text_primary')) end
     texts[#texts+1]=VSpan:new{width=Screen:scaleBySize(3)}
     texts[#texts+1]=Book.text(summary.status..(summary.detail and ' · '..summary.detail or ''),14,width,1,true)
     local body=HGroup:new{align='center',
         Book.cover(self.entry.item,self.menu.cover_dir,cover_w,cover_h),
         HSpan:new{width=Screen:scaleBySize(18)},texts}
-    self.line=Underline:new{linesize=Screen:scaleBySize(1),padding=0,color=BB.COLOR_LIGHT_GRAY,
+    self.line=Underline:new{linesize=Screen:scaleBySize(1),padding=0,color=Style.color('gray'),
         Center:new{dimen=Geom:new{w=self.dimen.w,h=self.dimen.h-Screen:scaleBySize(1)},
             Frame:new{bordersize=0,padding=0,padding_left=pad,padding_right=pad,body}}}
     self[1]=self.line
@@ -68,8 +69,8 @@ function Row:init()
 end
 function Row:onTapSelect() self.menu:onMenuSelect(self.entry);return true end
 function Row:onHoldSelect() return self:onTapSelect() end
-function Row:onFocus() self.line.color=BB.COLOR_BLACK;return true end
-function Row:onUnfocus() self.line.color=BB.COLOR_LIGHT_GRAY;return true end
+function Row:onFocus() self.line.color=Style.color('text_primary');return true end
+function Row:onUnfocus() self.line.color=Style.color('gray');return true end
 local Shelf=Menu:extend{covers_fullscreen=true,is_borderless=true,is_popout=false,title_bar_fm_style=true,with_bottom_line=true}
 function Shelf:init()
     local reserved=Screen:scaleBySize(120)
