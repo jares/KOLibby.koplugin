@@ -22,6 +22,7 @@ local function environment(options)
     options=options or {}
     local bundled,plain=backend(),backend()
     local modules,requests,registered={},{},{}
+    local menu_orders={}
     local import
     local function load_source(path)
         local chunk=assert(loadfile(path))
@@ -48,7 +49,10 @@ local function environment(options)
         elseif name=='ui/widget/confirmbox' and options.confirmbox then return options.confirmbox
         elseif name=='ui/event' and options.event then return options.event
         elseif name=='ui/trapper' and options.trapper then return options.trapper
-        elseif name:match('^ui/elements/.-_menu_order$') then return {tools={'read_timer','more_tools'}}
+        elseif name:match('^ui/elements/.-_menu_order$') then
+            local context=name:match('^ui/elements/(.-)_menu_order$')
+            menu_orders[context]=menu_orders[context] or {tools={'read_timer','more_tools'},search={'search_settings','opds'}}
+            return menu_orders[context]
         elseif name:match('^ui/') then return {}
         else return require(name) end
     end
@@ -62,9 +66,21 @@ local function environment(options)
         eq(items.kolibby.sub_item_table_func()[1].text,'Connect to Libby')
         return instance
     end
-    return {start=start,import=import,bundled=bundled,plain=plain,requests=requests,modules=modules}
+    return {start=start,import=import,bundled=bundled,plain=plain,requests=requests,modules=modules,menu_orders=menu_orders}
 end
 
+test('KOLibby sits in the Search tab right after opds, not in Tools',function()
+    local env=environment{bundled=true}
+    env.start()
+    for _,context in ipairs({'filemanager','reader'}) do
+        local order=env.menu_orders[context]
+        local count=0
+        for _,id in ipairs(order.search) do if id=='kolibby' then count=count+1 end end
+        eq(count,1)
+        eq(order.search[#order.search-1] or order.search[1],'opds')
+        for _,id in ipairs(order.tools) do assert(id~='kolibby','not in Tools') end
+    end
+end)
 test('Plugin startup registers Tools when only KOReader filesystem support exists',function()
     local env=environment{bundled=true}
     env.start()

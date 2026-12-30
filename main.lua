@@ -72,14 +72,25 @@ function KOLibby:migratePaths()
     if changed then self.store:write("downloads.json",self.downloads) end
 end
 function KOLibby:addToMainMenu(items)
-    -- KOReader appends sorting_hint entries after the built-in tools. Its
-    -- shared order tables provide explicit placement in both main menus.
+    -- KOLibby lives in the Search tab, beside Z-library. Its place is set in KOReader's shared menu
+    -- order tables: listed after "opds" (or last when that is absent), and taken out of the Tools table.
+    -- Z-library is appended after the listed entries, so the two end up next to each other.
     for _,context in ipairs({"filemanager","reader"}) do
-        local tools=require("ui/elements/"..context.."_menu_order").tools
-        for i=#tools,1,-1 do if tools[i]=="kolibby" then table.remove(tools,i) end end
-        table.insert(tools,1,"kolibby")
+        local order=require("ui/elements/"..context.."_menu_order")
+        for _,name in ipairs({"tools","search"}) do
+            local list=order[name]
+            if list then
+                for i=#list,1,-1 do if list[i]=="kolibby" then table.remove(list,i) end end
+            end
+        end
+        local search=order.search
+        if search then
+            local at=#search+1
+            for i,id in ipairs(search) do if id=="opds" then at=i+1;break end end
+            table.insert(search,at,"kolibby")
+        end
     end
-    items.kolibby={text="KOLibby",sorting_hint="tools",sub_item_table_func=function()
+    items.kolibby={text="KOLibby",sorting_hint="search",sub_item_table_func=function()
         self:reloadShelf();return self:rootItems()
     end}
 end
